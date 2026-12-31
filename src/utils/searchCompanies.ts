@@ -18,10 +18,23 @@ const TIER: Record<MatchType, number> = {
 
 const CIN_QUERY = /^[LU]\d{5}/;
 
+const ABBREVIATIONS: Partial<Record<string, string>> = {
+  private: 'pvt',
+  limited: 'ltd',
+};
+
 /** True when every query word starts some word of the name. */
 function hasAllWords(name: NormalizedName, words: string[]): boolean {
   const nameWords = name.full.split(' ');
-  return words.every((word) => nameWords.some((w) => w.startsWith(word)));
+  return words.every((word, index) => {
+    // The last word may still be being typed, e.g. "Pv" for Pvt or "Lt" for Ltd.
+    const isLast = index === words.length - 1;
+    return nameWords.some(
+      (w) =>
+        w.startsWith(word) ||
+        (isLast && (ABBREVIATIONS[w]?.startsWith(word) ?? false)),
+    );
+  });
 }
 
 function classify(

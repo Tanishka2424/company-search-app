@@ -58,4 +58,32 @@ describe('company search', () => {
       results.every((r) => r.company.state === 'Kerala' && r.company.status === 'Active'),
     ).toBe(true);
   });
+
+  it('keeps matching while Pvt or Ltd is partly typed', () => {
+    for (const suffix of ['Pv', 'Lt']) {
+      const results = types(`Harbourly Electricals ${suffix}`);
+      expect(results.length).toBeGreaterThan(0);
+      expect(results.some((type) => type.endsWith('fuzzy'))).toBe(false);
+    }
+  });
+
+  it('matches a partial CIN of six or more characters', () => {
+    const results = search('U91543');
+    expect(results.map((r) => r.company.cin)).toContain('U91543WB1991PTC100411');
+    expect(search('U9154')).toHaveLength(0);
+  });
+
+  it('combines a query with a state filter', () => {
+    const results = search('Harbourly Electricals', { state: 'Gujarat' });
+    expect(results.length).toBeGreaterThan(0);
+    expect(results.every((r) => r.company.state === 'Gujarat')).toBe(true);
+  });
+
+  it('does not fall back to fuzzy when filters hide real matches', () => {
+    expect(search('Harbourly Electricals', { status: 'Strike Off' })).toHaveLength(0);
+  });
+
+  it('returns nothing for an unknown name', () => {
+    expect(search('zzzzqq')).toHaveLength(0);
+  });
 });
