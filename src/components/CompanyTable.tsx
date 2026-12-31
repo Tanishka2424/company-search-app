@@ -31,6 +31,16 @@ const dateFormat = new Intl.DateTimeFormat('en-IN', {
 
 const CELL = 'block py-0.5 md:table-cell md:px-3 md:py-2.5 md:align-top';
 
+
+/** Crore from ₹1 crore upwards, lakh below it. */
+function formatCapital(rupees: number): string {
+  const inCrore = rupees >= 10_000_000;
+  const value = rupees / (inCrore ? 10_000_000 : 100_000);
+  const amount = value.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  return `₹${amount} ${inCrore ? 'Cr' : 'lakh'}`;
+}
+
+
 function CompanyRow({ company, matchType }: SearchResult) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const label = MATCH_LABELS[matchType];
@@ -88,7 +98,7 @@ function CompanyRow({ company, matchType }: SearchResult) {
       </td>
       <td className={`${CELL} whitespace-nowrap tabular-nums md:text-right`}>
         <span className="text-slate-500 md:hidden">Paid-up capital </span>
-        ₹{(company.paidUpCapitalInr / 10_000_000).toFixed(2)} Cr
+        {formatCapital(company.paidUpCapitalInr)}
       </td>
       <td className={`${CELL} whitespace-nowrap`}>
         <span

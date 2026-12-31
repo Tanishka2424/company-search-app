@@ -20,11 +20,12 @@ The data file is `public/companies.csv`.
 1. Exact CIN, then partial CIN (6+ characters, starting with U or L)
 2. Exact current name
 3. Exact former name
-4. All words match the current name, then the former name
-5. Typo-tolerant matching (Fuse.js), only when nothing above matches
+4. Every typed word starts a word in the current name, then in the former name
+5. Typo-tolerant matching (Fuse.js, 4+ characters), only when nothing above matches
 
 Matching ignores case and punctuation and treats "Pvt Ltd" as "Private Limited".
-A typed legal suffix ranks that exact form first.
+Exact name matches ignore the legal suffix (Private Limited, Limited, LLP).
+A typed suffix ranks that exact form first.
 
 ## Data observations
 

@@ -20,3 +20,6 @@ Version ranges are listed in package.json.
 
 ## Data
 - public/companies.csv (the original file, unmodified)
+
+Node 22.12+
+Vitest
